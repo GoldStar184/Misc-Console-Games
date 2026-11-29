@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<head>
+    <title>Console Games</title>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery.terminal@2.35.2/js/jquery.terminal.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery.terminal@2.35.2/js/unix_formatting.min.js"></script>
+    <link
+      href="https://cdn.jsdelivr.net/npm/jquery.terminal@2.35.2/css/jquery.terminal.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+    <script>eruda.init();</script>
+
+</head>
+<body>
+<script type="text/javascript"> 
+
+        async function main() {
+            const pyodide = await loadPyodide();
+            
+            pyodide.runPython(await (await fetch("./main.py")).text());
+
+
+            let run = pyodide.runPython(`
+            from pyodide.ffi import to_js
+            L = Launcher(Game.games)
+            def run(c):
+                return to_js(L.run(c))
+            run
+            `);
+            const term = $("body").terminal(function(command){
+                this.echo(run(command));
+            }, {greetings: "Small Terminal Games, by GoldStar184\n\n"});
+            term.echo(pyodide.runPython("to_js(L.intro())"))
+        };
+        main()
+    </script>
+</body>
