@@ -20,8 +20,10 @@
 - [x] Figure out input loop
 
 ## Improvements
-- [] Bigger Font Size
-- [] Loading Message
-- [] More Games
-- [] README
-- [] Give Credits to pyodide and jquery term
+- [ ] Bigger Font Size
+- [ ] Loading Message
+- [ ] More Games
+- [ ] README
+- [ ] Give Credits to pyodide and jquery term
+- [ ] Able to quit mid game.
+    - [ ] handle control+C?
