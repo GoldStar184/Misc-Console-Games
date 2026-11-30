@@ -11,6 +11,8 @@
 
 # Launcher
 - [x] simple menu that can select from other games 
+- [ ] Short Form for games
+    - e.g "RPS" for "Rock Paper Scissors"
 
 
 # TODO

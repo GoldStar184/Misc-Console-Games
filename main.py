@@ -5,6 +5,8 @@ I was going to have this be in various files, but with pyodide it is eaisier for
 """
 
 from abc import ABC, abstractmethod
+from random import randint, choice
+
 
 class Game(ABC):
 
@@ -29,8 +31,6 @@ class Game(ABC):
     def start(self, inp):
         pass
 
-    def done(self, inp):
-        return "Fallback, this program is done!"
 
 
 class Launcher():
@@ -72,7 +72,6 @@ class Launcher():
 class Number_Guess(Game, name="Number Guess"):
     
     def start(self, inp):
-        from random import randint
         self.number = randint(1, 100)
 
         self.state = self.loop
@@ -91,3 +90,30 @@ class Number_Guess(Game, name="Number Guess"):
             return "The Number is bigger than that"
         if self.number < n:
             return "The Number is smaller than that"
+
+class Rock_Paper_Scissors(Game, name="Rock Paper Scissors"):
+    def start(self, inp):
+        out = "This is (R)ock (P)aper (S)cissors\n"
+        self.comp_choice = choice(["Rock", "Paper", "Scissors"])
+        out += "Please Make a choice by giving the first letter of your object."
+        self.state = self.loop
+        return out
+
+    def loop(self, inp):
+        inp = inp.strip().upper()
+
+        # First: input validity checks
+        if len(inp) != 1 or inp not in "RPS":
+            return "INVALID INPUT!"
+        
+        out = f"The Computer Chose {self.comp_choice}!\n"
+
+        comp = self.comp_choice[0] # Get the first letter
+        self.done = True
+        #Now we find out who wins
+        if inp == comp:
+            return out + "ITS A TIE!"
+        if (inp == "R" and comp == "S") or (inp == "P" and comp == "R") or (inp == "S" and comp == "P"):
+            return out + "YOU WIN!"
+        else:
+            return out + "you loose..."
