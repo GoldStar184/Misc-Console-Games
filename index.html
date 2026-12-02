@@ -16,22 +16,34 @@
 <body>
 <script type="text/javascript"> 
 
+        document.addEventListener("keydown", function(event){
+            if (event.key === 'Tab'){ //Prevent Tab complete from navigating away
+                event.preventDefault()
+            }
+        })
+
         async function main() {
             const pyodide = await loadPyodide();
             
             pyodide.runPython(await (await fetch("./main.py")).text());
 
 
-            let run = pyodide.runPython(`
+            const run = pyodide.runPython(`
             from pyodide.ffi import to_js
             L = Launcher(Game.games)
             def run(c):
                 return to_js(L.run(c))
             run
             `);
+
+            const tab = pyodide.runPython(`
+            def tab(c):
+                return to_js(L.tab_complete(c))
+            tab
+            `)
             const term = $("body").terminal(function(command){
                 this.echo(run(command));
-            }, {greetings: "Small Terminal Games, by GoldStar184\n\n",
+            }, {greetings: "Small Terminal Games, by GoldStar184\nNote:Some Commands are case sensitive\n",
                 keymap: {
                     'CTRL+C': function(e, original){
                         if (!window.getSelection().toString()){
@@ -41,6 +53,17 @@
                         } else {
                             original()
                         }
+                    },
+                    // I realize now i can use the `complete` method to make this easier, but im in to deep now
+                    'TAB' : function(e, original){ 
+                        const command = this.get_command()
+                        const new_command = tab(command)
+                        if (command === new_command){
+                            original()
+                        } else{
+                            this.set_command(new_command)
+                        }
+
                     }
 
                 }

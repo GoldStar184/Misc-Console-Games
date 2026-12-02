@@ -17,6 +17,9 @@ class Game(ABC):
         self.state = self.start
         self.prompt = "> "
 
+    def tab_complete(self, command):
+        return []
+
     def run(self, inp=""):
         return self.state(inp)
 
@@ -36,8 +39,11 @@ class Game(ABC):
 class Launcher():
     def __init__(self, games):
         self.games = games
+        self.game_names = games.keys()
         self.state = self.setup
         self.game = None
+
+        self.complete_list = None
 
     def run(self, inp):
         if inp == "\u0003": # I Have Jquery Term send EOS on CTRL+C, So I handle that here.
@@ -47,6 +53,10 @@ class Launcher():
                 return "Keyboard interrupt received, exiting game.\n" + self.intro()
             else:
                 return "Not playing a game, nothing to exit!"
+        
+        if self.complete_list:
+            self.complete_list = None
+
         return self.state(inp)
 
     def run_game(self, inp):
@@ -56,6 +66,36 @@ class Launcher():
             self.state = self.play_again
             return out + "\nPlay again? (Y/N)"
         return out
+
+    def tab_complete(self, command):
+        if self.complete_list:
+            possible = self.complete_list
+            #rotate the list
+            possible.append(possible.pop(0))
+
+            #Return the new value
+            return possible[0]
+
+        elif self.state == self.setup:
+            possible = [i for i in self.game_names if command in i]
+
+        elif self.state == self.run_game:
+            possible = self.game.tab_complete(command)
+
+        complete_num = len(possible)
+
+        if complete_num == 0:
+            return command
+        elif complete_num == 1:
+            return possible[0]
+        elif complete_num > 1:
+            self.complete_list = possible
+            return possible[0]
+            
+
+
+
+
     
     def play_again(self, inp):
 
@@ -86,7 +126,7 @@ class Launcher():
         return output
     
     def setup(self, inp):
-        if inp in self.games.keys():
+        if inp in self.game_names:
             self.game = self.games[inp]()
             self.state = self.run_game
             return self.game.run()
