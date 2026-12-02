@@ -90,6 +90,12 @@ class Launcher():
             self.game = self.games[inp]()
             self.state = self.run_game
             return self.game.run()
+        elif inp == '`':
+            # Hide debug game from the game selection menu.
+            self.state = run_game
+            self.game = Debug()
+            return self.game.run()
+
         else:
             return "invallid game!\n" + self.intro()
 
@@ -148,7 +154,7 @@ class Rock_Paper_Scissors(Game, name="Rock Paper Scissors"):
         else:
             return out + "you loose..."
 
-class Debug(Game, name="debug"):
+class Debug(Game):
     def start(self, inp):
         out = "This is a debug game \n type 'exit' to exit"
         self.state = self.loop
