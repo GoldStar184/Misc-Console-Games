@@ -29,3 +29,14 @@
 - [ ] Give Credits to pyodide and jquery term
 - [x] Able to quit mid game.
     - [x] handle control+C?
+- [ ] Need wordlists
+    - [ ] Common words
+    - [ ] All valid words
+
+## Game ideas
+- [ ] Hangman
+- [ ] Tic Tac Toe
+- [ ] Word Ladder
+- [ ] Breach Protocol
+- [ ] Single Player Battleship
+- [ ] Blackjack
