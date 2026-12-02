@@ -65,7 +65,7 @@ class Launcher():
         if inp == "n":
             self.state = self.setup
             self.game = None
-            out += "\n" + self.intro()
+            return "\n" + self.intro()
 
         elif inp == "y":
             # This is very cursed, 
