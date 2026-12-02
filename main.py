@@ -92,7 +92,7 @@ class Launcher():
             return self.game.run()
         elif inp == '`':
             # Hide debug game from the game selection menu.
-            self.state = run_game
+            self.state = self.run_game
             self.game = Debug()
             return self.game.run()
 
@@ -158,6 +158,7 @@ class Debug(Game):
     def start(self, inp):
         out = "This is a debug game \n type 'exit' to exit"
         self.state = self.loop
+        return out
     
     def loop(self, inp):
         if inp == "exit":
