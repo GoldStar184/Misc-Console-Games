@@ -81,6 +81,8 @@ class Launcher():
 
         elif self.state == self.run_game:
             possible = self.game.tab_complete(command)
+        else:
+            return command
 
         complete_num = len(possible)
 
@@ -101,6 +103,8 @@ class Launcher():
 
 
         inp = inp.lower()
+        if len(inp) == 0:
+            return "Sorry I did not understand that."
 
         if inp[0] == "n":
             self.state = self.setup
@@ -160,6 +164,10 @@ class Number_Guess(Game, name="Number Guess"):
     def use_default(self, inp):
         inp = inp.lower()
 
+        inp = inp.lower()
+        if len(inp) == 0:
+            return "Sorry I did not understand that."
+
         if inp[0] == "y":
             self.number = randint(1, 100)
 
@@ -186,12 +194,18 @@ class Number_Guess(Game, name="Number Guess"):
             max = int(inp)
         except ValueError:
             return "I need a number!"
+        if max <= min:
+            return "The Max number has to be greater than the Min Number!\nWhats the maximum number that you want?"
         self.max = max
         self.state = self.confirm_custom
         return f"Rage selected: {self.min} - {self.max} (inclusive).\n Is this correct? (y/n)"
 
     def confirm_custom(self, inp):
         inp = inp.lower()
+
+        inp = inp.lower()
+        if len(inp) == 0:
+            return "Sorry I did not understand that."
 
         if inp[0] == "y":
             self.number = randint(self.min, self.max)
@@ -209,13 +223,13 @@ class Number_Guess(Game, name="Number Guess"):
             n = int(inp)
         except ValueError:
             return "I need a number!"
+        self.guesses += 1
         if n == self.number:
             self.done = True
             return f"Correct!\nIt took {self.guesses} guesses!"
-        self.guesses += 1
-        if self.number > n:
+        elif self.number > n:
             return "The Number is bigger than that"
-        if self.number < n:
+        elif self.number < n:
             return "The Number is smaller than that"
 
 class Rock_Paper_Scissors(Game, name="Rock Paper Scissors"):
