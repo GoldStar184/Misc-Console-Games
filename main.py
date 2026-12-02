@@ -40,16 +40,46 @@ class Launcher():
         self.game = None
 
     def run(self, inp):
+        if inp == "\u0003": # I Have Jquery Term send EOS on CTRL+C, So I handle that here.
+            if self.game:   
+                self.state = self.setup
+                self.game = None
+                return "Keyboard interrupt received, exiting game.\n" + self.intro()
+            else:
+                return "Not playing a game, nothing to exit!"
         return self.state(inp)
 
     def run_game(self, inp):
         game = self.game
         out = game.run(inp)
         if game.done:
-            self.state = self.setup
-            out += "\n" + self.intro()
+            self.state = self.play_again
+            return out + "\nPlay again? (Y/N)"
         return out
     
+    def play_again(self, inp):
+
+
+        inp = inp.lower()
+
+        if inp == "n":
+            self.state = self.setup
+            self.game = None
+            out += "\n" + self.intro()
+
+        elif inp == "y":
+            # This is very cursed, 
+            # I dont know if `self.game = type(self.game)()` would look better or not
+            # given that we need to create a new instance of the current game.
+            self.game = self.game.__class__()
+            self.state = self.run_game
+            return self.game.run()
+
+        else:
+            return "Sorry I did not understand that."
+
+        
+
     def intro(self):
         output = "Please type the name of the game you want to play\n"
         output += "Games: " + ", ".join(self.games.keys())
@@ -106,7 +136,7 @@ class Rock_Paper_Scissors(Game, name="Rock Paper Scissors"):
         if len(inp) != 1 or inp not in "RPS":
             return "INVALID INPUT!"
         
-        out = f"The Computer Chose {self.comp_choice}!\n"
+        out = f"The Computer Chose {self.comp_choice}..\n"
 
         comp = self.comp_choice[0] # Get the first letter
         self.done = True
@@ -117,3 +147,13 @@ class Rock_Paper_Scissors(Game, name="Rock Paper Scissors"):
             return out + "YOU WIN!"
         else:
             return out + "you loose..."
+
+class Debug(Game, name="debug"):
+    def start(self, inp):
+        out = "This is a debug game \n type 'exit' to exit"
+        self.state = self.loop
+    
+    def loop(self, inp):
+        if inp == "exit":
+            self.done = True
+        return repr(inp)

@@ -27,5 +27,5 @@
 - [ ] More Games
 - [ ] README
 - [ ] Give Credits to pyodide and jquery term
-- [ ] Able to quit mid game.
-    - [ ] handle control+C?
+- [x] Able to quit mid game.
+    - [x] handle control+C?

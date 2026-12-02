@@ -31,7 +31,20 @@
             `);
             const term = $("body").terminal(function(command){
                 this.echo(run(command));
-            }, {greetings: "Small Terminal Games, by GoldStar184\n\n"});
+            }, {greetings: "Small Terminal Games, by GoldStar184\n\n",
+                keymap: {
+                    'CTRL+C': function(e, original){
+                        if (!window.getSelection().toString()){
+                            this.echo('> ^C');
+                            this.set_command('')
+                            this.exec('\u0003', true)
+                        } else {
+                            original()
+                        }
+                    }
+
+                }
+            });
             term.echo(pyodide.runPython("to_js(L.intro())"))
         };
         main()
