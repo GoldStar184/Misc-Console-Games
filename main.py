@@ -102,12 +102,13 @@ class Launcher():
 
         inp = inp.lower()
 
-        if inp == "n":
+        if inp[0] == "n":
             self.state = self.setup
             self.game = None
             return "\n" + self.intro()
 
-        elif inp == "y":
+        elif inp[0] == "y":
+
             # This is very cursed, 
             # I dont know if `self.game = type(self.game)()` would look better or not
             # given that we need to create a new instance of the current game.
@@ -148,11 +149,60 @@ class Launcher():
 class Number_Guess(Game, name="Number Guess"):
     
     def start(self, inp):
-        self.number = randint(1, 100)
+        self.number = None
+        self.min = None
+        self.max = None
+        self.guesses = 0
 
-        self.state = self.loop
+        self.state = self.use_default
+        return "This is a guess the number game, the default is a number from 1 - 100 (inclusive).\nUse default? (y/n)"
+
+    def use_default(self, inp):
+        inp = inp.lower()
+
+        if inp[0] == "y":
+            self.number = randint(1, 100)
+
+            self.state = self.loop
+            return "Using Default.\nPlease Guess a number"
+        elif inp[0] == "n":
+            self.state = self.custom_min
+            return "Whats the minimum number that you want?"
+        else:
+            return "Sorry I did not understand that."
+
+    def custom_min(self, inp):
+        try:
+            min = int(inp)
+        except ValueError:
+            return "I need a number!"
         
-        return "This is a guess the number game, the default is a number from 1 - 100.\nPlease guess a number"
+        self.min = min
+        self.state = self.custom_max
+        return "Whats the maximum number that you want?"
+
+    def custom_max(self, inp):
+        try:
+            max = int(inp)
+        except ValueError:
+            return "I need a number!"
+        self.max = max
+        self.state = self.confirm_custom
+        return f"Rage selected: {self.min} - {self.max} (inclusive).\n Is this correct? (y/n)"
+
+    def confirm_custom(self, inp):
+        inp = inp.lower()
+
+        if inp[0] == "y":
+            self.number = randint(self.min, self.max)
+            self.state = self.loop
+            return "Please Guess a number"
+        elif inp[0] == "n":
+            self.state = self.custom_min
+            return "Whats the minimum number that you want?"
+        else:
+            return "Sorry I did not understand that."
+
 
     def loop(self, inp):
         try:
@@ -161,7 +211,8 @@ class Number_Guess(Game, name="Number Guess"):
             return "I need a number!"
         if n == self.number:
             self.done = True
-            return "Correct!"
+            return f"Correct!\nIt took {self.guesses} guesses!"
+        self.guesses += 1
         if self.number > n:
             return "The Number is bigger than that"
         if self.number < n:
